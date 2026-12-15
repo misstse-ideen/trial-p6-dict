@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEKPS P.6 English Dictation 3 📚✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad-start: #e0f2fe;
+      --bg-grad-mid: #f0fdf4;
+      --bg-grad-end: #f3e8ff;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-start) 0%, var(--bg-grad-mid) 50%, var(--bg-grad-end) 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Karaoke Word Highlighting */
+    .passage-word {
+      display: inline-block;
+      padding: 2px 5px;
+      margin: 2px 1px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      border-bottom: 2px dashed transparent;
+    }
+
+    .passage-word:hover {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      border-bottom-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+
+    .passage-word.karaoke-active {
+      background: linear-gradient(120deg, #fde047 0%, #facc15 100%);
+      color: #0f172a;
+      font-weight: 700;
+      transform: scale(1.08);
+      box-shadow: 0 3px 10px rgba(250, 204, 21, 0.45);
+    }
+
+    .passage-word.selected-dict-word {
+      background-color: #c7d2fe;
+      color: #312e81;
+      font-weight: 700;
+      border-bottom: 2px solid #4f46e5;
+    }
+
+    /* Hangman Letter Blanks */
+    .letter-slot {
+      width: 44px;
+      height: 54px;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    @media (max-width: 640px) {
+      .letter-slot {
+        width: 34px;
+        height: 44px;
+        font-size: 1.2rem;
+        border-radius: 9px;
+      }
+    }
+
+    .letter-slot.active-slot {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+      animation: pulseSlot 1.2s infinite ease-in-out;
+    }
+
+    .letter-slot.filled-slot {
+      border-color: #22c55e;
+      background: #dcfce7;
+      color: #15803d;
+      transform: scale(1.03);
+    }
+
+    .letter-slot.revealed-slot {
+      border-color: #f97316;
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    @keyframes pulseSlot {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.35s ease;
+    }
+
+    /* Balloon Popping Mini-Game */
+    .balloon-stage {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 65%, #dcfce7 100%);
+      border-radius: 24px;
+      border: 3px solid #7dd3fc;
+    }
+
+    .balloon-item {
+      position: absolute;
+      bottom: -120px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.1s ease;
+      animation: floatUp linear forwards;
+    }
+
+    .balloon-item:hover {
+      transform: scale(1.07);
+    }
+
+    .balloon-body {
+      min-width: 112px;
+      padding: 18px 16px;
+      border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-align: center;
+      box-shadow: inset -8px -10px 18px rgba(0, 0, 0, 0.16), 0 8px 16px rgba(15, 23, 42, 0.14);
+      position: relative;
+      letter-spacing: 0.3px;
+    }
+
+    .balloon-body::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 9px solid currentColor;
+    }
+
+    .balloon-string {
+      width: 2px;
+      height: 36px;
+      background: rgba(71, 85, 105, 0.5);
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(-3deg);
+      }
+      50% {
+        transform: translateY(-270px) rotate(3deg);
+      }
+      100% {
+        transform: translateY(-560px) rotate(-2deg);
+      }
+    }
+
+    .floating-score {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.4rem;
+      pointer-events: none;
+      animation: popFloat 0.9s ease-out forwards;
+      z-index: 30;
+    }
+
+    @keyframes popFloat {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.25); }
+    }
+
+    /* Level 2 Word Input Boxes */
+    .sentence-word-input {
+      border: 2.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: center;
+      background: #ffffff;
+      color: #0f172a;
+      transition: all 0.18s ease;
+      outline: none;
+    }
+
+    .sentence-word-input:focus {
+      border-color: #6366f1;
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    .sentence-word-input.word-correct {
+      border-color: #22c55e;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .sentence-word-input.word-wrong {
+      border-color: #ef4444;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Confetti animation for final page */
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 50;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0.85;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- ========================================================================
+       PERSISTENT TOP NAVIGATION BAR (Visible on Every Page)
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl">📚</span>
+        <div>
+          <h1 class="font-display text-lg sm:text-2xl font-bold bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 bg-clip-text text-transparent">
+            SEKPS P.6 English Dictation 3
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Interactive Listening, Vocabulary & Sentence Challenge ✨🎧</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Score Badge -->
+        <div class="bg-amber-50 border-2 border-amber-300 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
+          <span class="text-base">⭐</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Score:</span>
+          <span id="global-score" class="font-display text-lg font-bold text-amber-600">0</span>
+        </div>
+
+        <!-- Persistent Restart Game Button -->
+        <button
+          id="btn-restart-global"
+          onclick="restartGame()"
+          class="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-sm sm:text-base px-4 py-2 rounded-full shadow-md transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🔄</span>
+          <span>Restart Game</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ======================================================================
+         PAGE 1: INTRO PAGE — LISTENING AND READING ALOUD
+         ====================================================================== -->
+    <section id="page-intro" class="space-y-6">
+      <div class="bg-white/90 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-xl border border-white">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <span class="inline-block bg-indigo-100 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-1">
+              Step 1 · Listening & Reading Aloud 🎧
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+              Read & Listen to the Dictation Passage
+            </h2>
+          </div>
+
+          <!-- Speed Selector -->
+          <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
+            <span class="text-xs font-bold text-slate-600 pl-2">🐢/🐇 Speed:</span>
+            <button id="speed-08" onclick="setSpeechSpeed(0.8)" class="px-3 py-1.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-white">
+              0.8x
+            </button>
+            <button id="speed-10" onclick="setSpeechSpeed(1.0)" class="px-3 py-1.5 rounded-xl text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow">
+              1.0x
+            </button>
+          </div>
+        </div>
+
+        <!-- Audio Playback Control Bar -->
+        <div class="flex flex-wrap items-center gap-3 bg-gradient-to-r from-sky-50 to-indigo-50 p-4 rounded-2xl border border-sky-100 mb-6">
+          <button id="btn-play" onclick="playFullPassage()" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+            <span>▶️</span><span>Play</span>
+          </button>
+          <button id="btn-pause" onclick="pausePassage()" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+            <span>⏸️</span><span>Pause</span>
+          </button>
+          <button id="btn-resume" onclick="resumePassage()" class="bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+            <span>⏯️</span><span>Resume</span>
+          </button>
+          <button id="btn-replay" onclick="replayFullPassage()" class="bg-indigo-500 hover:bg-indigo-600 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+            <span>🔁</span><span>Replay</span>
+          </button>
+
+          <span id="audio-status-badge" class="ml-auto text-xs sm:text-sm font-semibold text-indigo-700 bg-white px-3 py-1.5 rounded-full border border-indigo-100">
+            🔊 Preparing audio...
+          </span>
+        </div>
+
+        <!-- Passage Text Area (Interactive Words) -->
+        <div class="space-y-5 text-lg sm:text-xl leading-relaxed text-slate-800 bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200/80">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600 mb-1">Paragraph 1 🌍</div>
+            <p id="passage-p1" class="leading-9"></p>
+          </div>
+          <div class="pt-2 border-t border-slate-200/70">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 mb-1">Paragraph 2 🌿</div>
+            <p id="passage-p2" class="leading-9"></p>
+          </div>
+        </div>
+
+        <!-- Interactive Dictionary Card -->
+        <div id="dictionary-card" class="mt-6 bg-gradient-to-r from-violet-50 via-purple-50 to-fuchsia-50 border-2 border-purple-200 rounded-2xl p-5 shadow-sm transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">📖</span>
+              <h3 class="font-display text-lg font-bold text-purple-900">Interactive Word Dictionary</h3>
+            </div>
+            <span class="text-xs font-semibold text-purple-600 bg-white px-3 py-1 rounded-full border border-purple-200">
+              💡 Click any word above to hear it & see its meaning!
+            </span>
+          </div>
+
+          <div id="dict-content" class="mt-3 bg-white/90 rounded-xl p-4 border border-purple-100">
+            <div class="flex flex-wrap items-center gap-3 mb-2">
+              <span id="dict-word" class="font-display text-2xl font-bold text-indigo-700">holiday</span>
+              <span id="dict-pos" class="text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg">Noun</span>
+              <button onclick="speakCurrentDictWord()" class="text-sm bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold px-3 py-1 rounded-full transition cursor-pointer">
+                🔊 Listen
+              </button>
+            </div>
+            <p id="dict-en" class="text-slate-700 font-medium text-base mb-1">
+              <strong class="text-slate-900">English Definition:</strong> A period of time spent travelling or resting away from home.
+            </p>
+            <p id="dict-zh" class="text-emerald-700 font-bold text-base">
+              <strong class="text-slate-900">繁體中文解釋：</strong> 假期；度假
+            </p>
+          </div>
+        </div>
+
+        <!-- Proceed to Level Selection -->
+        <div class="mt-7 flex justify-end">
+          <button onclick="goToLevelSelect()" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 active:scale-95 text-white font-display text-lg sm:text-xl font-bold px-8 py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Ready! Choose Game Level</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 2: LEVEL SELECTION PAGE
+         ====================================================================== -->
+    <section id="page-levels" class="hidden space-y-6">
+      <div class="bg-white/90 backdrop-blur rounded-3xl p-6 sm:p-10 shadow-xl border border-white text-center">
+        <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider mb-2">
+          Step 2 · Game Mode Selection 🎮
+        </span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+          Choose Your Challenge!
+        </h2>
+        <p class="text-slate-600 max-w-xl mx-auto mb-8">
+          Master the 10 key vocabulary words first, or test your full sentence dictation skills!
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto text-left">
+          <!-- Level 1 Card -->
+          <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 hover:border-indigo-400 rounded-3xl p-6 shadow-md hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="bg-indigo-600 text-white font-display font-bold px-4 py-1 rounded-full text-sm">Level 1</span>
+                <span class="text-3xl">🎯🎈</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-slate-800 mb-2">Vocabulary Hangman</h3>
+              <ul class="text-slate-600 text-sm space-y-2 mb-6">
+                <li>✅ <strong>10 Target Words</strong> from the passage</li>
+                <li>✅ Spell words <strong>left-to-right</strong> using clues & A–Z keyboard</li>
+                <li>✅ <strong>Balloon Popping Bonus Round 🎈</strong> after every correct word (+100 pts)!</li>
+              </ul>
+            </div>
+            <button onclick="startLevel1()" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-display text-lg font-bold py-3.5 rounded-2xl shadow transition cursor-pointer">
+              Play Level 1 🚀
+            </button>
+          </div>
+
+          <!-- Level 2 Card -->
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 rounded-3xl p-6 shadow-md hover:shadow-xl transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="bg-emerald-600 text-white font-display font-bold px-4 py-1 rounded-full text-sm">Level 2</span>
+                <span class="text-3xl">✍️🎧</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-slate-800 mb-2">Sentence Dictation</h3>
+              <ul class="text-slate-600 text-sm space-y-2 mb-6">
+                <li>✅ <strong>5 Full Sentences</strong> from the passage</li>
+                <li>✅ Interactive word-by-word blanks (click any blank to hear that word!)</li>
+                <li>✅ Instant red mistake highlighting & <strong>Try Again</strong> practice</li>
+              </ul>
+            </div>
+            <button onclick="startLevel2()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-display text-lg font-bold py-3.5 rounded-2xl shadow transition cursor-pointer">
+              Play Level 2 🌟
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <button onclick="showPage('page-intro')" class="text-slate-500 hover:text-indigo-600 font-bold text-sm underline cursor-pointer">
+            ⬅️ Back to Listening & Reading Passage
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         GAME MODE — LEVEL 1: VOCABULARY HANGMAN + BALLOON POP BONUS
+         ====================================================================== -->
+    <section id="page-level1" class="hidden space-y-6">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-5 sm:p-8 shadow-xl border border-white">
+        <!-- Header Progress -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-6">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-indigo-600 text-white font-bold text-xs px-3 py-1 rounded-full">LEVEL 1</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+              Question <span id="l1-q-num" class="text-indigo-600">1</span> / 10
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Lives / Hearts -->
+            <div id="l1-lives-display" class="flex items-center gap-1 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full text-base">
+              ❤️❤️❤️❤️❤️❤️
+            </div>
+            <button onclick="speakTargetWord()" class="bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer text-sm">
+              <span>🔊</span><span>Hear Word</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hangman Stage (Hidden when Balloon Bonus is active) -->
+        <div id="l1-hangman-stage">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <!-- Left: SVG Hangman Drawing -->
+            <div class="md:col-span-4 flex flex-col items-center justify-center bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <svg viewBox="0 0 180 180" class="w-40 h-40 sm:w-44 sm:h-44">
+                <!-- Gallows Base & Pole -->
+                <line x1="20" y1="165" x2="110" y2="165" stroke="#64748b" stroke-width="6" stroke-linecap="round" />
+                <line x1="45" y1="165" x2="45" y2="20" stroke="#64748b" stroke-width="6" stroke-linecap="round" />
+                <line x1="45" y1="20" x2="120" y2="20" stroke="#64748b" stroke-width="6" stroke-linecap="round" />
+                <line x1="120" y1="20" x2="120" y2="42" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+
+                <!-- 6 Hangman Parts (revealed on strikes 1..6) -->
+                <!-- 1: Head -->
+                <circle id="hm-part-1" cx="120" cy="58" r="16" fill="#fde68a" stroke="#ef4444" stroke-width="4" class="hidden" />
+                <!-- 2: Body -->
+                <line id="hm-part-2" x1="120" y1="74" x2="120" y2="118" stroke="#ef4444" stroke-width="4" stroke-linecap="round" class="hidden" />
+                <!-- 3: Left Arm -->
+                <line id="hm-part-3" x1="120" y1="86" x2="96" y2="104" stroke="#ef4444" stroke-width="4" stroke-linecap="round" class="hidden" />
+                <!-- 4: Right Arm -->
+                <line id="hm-part-4" x1="120" y1="86" x2="144" y2="104" stroke="#ef4444" stroke-width="4" stroke-linecap="round" class="hidden" />
+                <!-- 5: Left Leg -->
+                <line id="hm-part-5" x1="120" y1="118" x2="100" y2="148" stroke="#ef4444" stroke-width="4" stroke-linecap="round" class="hidden" />
+                <!-- 6: Right Leg -->
+                <line id="hm-part-6" x1="120" y1="118" x2="140" y2="148" stroke="#ef4444" stroke-width="4" stroke-linecap="round" class="hidden" />
+              </svg>
+              <p id="l1-strike-text" class="text-xs font-bold text-slate-500 mt-1">6 chances remaining</p>
+            </div>
+
+            <!-- Right: Clues & Letter Blanks -->
+            <div class="md:col-span-8 space-y-4">
+              <!-- Definition & Chinese Meaning Card -->
+              <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span id="l1-pos-badge" class="bg-amber-200 text-amber-900 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-md">Noun</span>
+                  <span class="text-xs font-bold text-amber-700">Spell the word from left to right!</span>
+                </div>
+                <p id="l1-clue-en" class="text-slate-800 font-semibold text-base sm:text-lg mb-1">
+                  English definition goes here.
+                </p>
+                <p id="l1-clue-zh" class="text-emerald-700 font-bold text-lg sm:text-xl">
+                  繁體中文釋義
+                </p>
+              </div>
+
+              <!-- Sequential Letter Blank Slots -->
+              <div class="pt-2">
+                <div class="text-xs font-bold text-slate-500 mb-2 flex items-center justify-between">
+                  <span>👉 Active Blue Box = Next Letter to Type:</span>
+                  <span id="l1-letter-count" class="text-indigo-600 font-extrabold">7 letters</span>
+                </div>
+                <div id="l1-blanks-container" class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <!-- Generated dynamically -->
+                </div>
+              </div>
+
+              <!-- Status / Feedback Banner -->
+              <div id="l1-feedback-banner" class="hidden rounded-xl p-3 font-bold text-sm sm:text-base"></div>
+            </div>
+          </div>
+
+          <!-- A-Z Keyboard (Strictly Ascending Order) -->
+          <div class="mt-7 pt-5 border-t border-slate-100">
+            <p class="text-center text-xs font-bold text-slate-400 mb-3">
+              ⌨️ Click a letter below OR type on your keyboard (A–Z in order)
+            </p>
+            <div id="l1-keyboard" class="grid grid-cols-7 sm:grid-cols-9 md:grid-cols-13 gap-2 max-w-3xl mx-auto">
+              <!-- A-Z buttons injected in ascending order -->
+            </div>
+          </div>
+
+          <!-- Next Word Button (Shown if out of lives) -->
+          <div id="l1-failed-actions" class="hidden mt-6 flex justify-center">
+            <button onclick="advanceLevel1Question()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-lg px-8 py-3 rounded-2xl shadow-lg cursor-pointer">
+              Next Word ➡️
+            </button>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             REWARD MECHANIC: BALLOON POPPING BONUS ROUND 🎈
+             ==================================================================== -->
+        <div id="l1-balloon-stage" class="hidden space-y-4">
+          <div class="bg-gradient-to-r from-amber-100 via-yellow-100 to-emerald-100 border-2 border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="bg-amber-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full uppercase">🎉 Bonus Round!</span>
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+                Pop the balloons spelled: <span id="balloon-target-word" class="text-indigo-700 underline">holiday</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                Pop every balloon with the <strong>correct spelling</strong> to earn <strong>+100 bonus points</strong> each!
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-white px-4 py-2 rounded-xl border border-amber-300 text-center">
+                <div class="text-xs font-bold text-slate-400">TIME LEFT</div>
+                <div id="balloon-timer" class="font-display text-2xl font-bold text-rose-600">12s</div>
+              </div>
+              <button onclick="finishBalloonRound()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-3 rounded-xl shadow cursor-pointer text-sm">
+                Continue ➡️
+              </button>
+            </div>
+          </div>
+
+          <div id="balloon-arena" class="balloon-stage">
+            <!-- Floating balloons spawn here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         GAME MODE — LEVEL 2: SENTENCES DICTATION
+         ====================================================================== -->
+    <section id="page-level2" class="hidden space-y-6">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-5 sm:p-8 shadow-xl border border-white">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-6">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-emerald-600 text-white font-bold text-xs px-3 py-1 rounded-full">LEVEL 2</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+              Sentence <span id="l2-s-num" class="text-emerald-600">1</span> / 5
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="speakLevel2Sentence(0.8)" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold px-3.5 py-2 rounded-xl shadow-sm transition text-sm cursor-pointer">
+              🐢 Slow (0.8x)
+            </button>
+            <button onclick="speakLevel2Sentence(1.0)" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition text-sm cursor-pointer">
+              🔊 Listen Full Sentence
+            </button>
+          </div>
+        </div>
+
+        <!-- Instruction Hint -->
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm sm:text-base text-sky-900 font-medium">
+            ✍️ <strong>Listen and type each word in its blank.</strong> Watch out for <strong>CAPITAL letters</strong> at the beginning of sentences!
+          </p>
+          <span class="text-xs font-extrabold bg-white text-indigo-700 px-3 py-1.5 rounded-full border border-indigo-200">
+            🔊 Tip: Click ANY blank to hear that word!
+          </span>
+        </div>
+
+        <!-- Interactive Word-by-Word Blanks Container -->
+        <div id="l2-blanks-wrapper" class="bg-slate-50 border-2 border-slate-200/90 rounded-2xl p-5 sm:p-6 flex flex-wrap items-end gap-x-2.5 gap-y-5 leading-none">
+          <!-- Word inputs & punctuation rendered here -->
+        </div>
+
+        <!-- Feedback & Error Highlighting Area (Shown after Submit) -->
+        <div id="l2-feedback-box" class="hidden mt-6 space-y-4">
+          <div id="l2-score-summary" class="p-4 rounded-2xl font-bold text-base"></div>
+
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-rose-600 mb-1">
+                🔍 Your Answer (Mistakes Highlighted in Red):
+              </div>
+              <div id="l2-user-diff" class="text-lg leading-relaxed font-medium"></div>
+            </div>
+            <div class="pt-3 border-t border-slate-100">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 mb-1">
+                ✅ Full Correct Sentence:
+              </div>
+              <p id="l2-correct-sentence" class="text-lg font-bold text-slate-800"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-7 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-l2-try-again" onclick="retryLevel2Sentence()" class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-display font-bold text-base sm:text-lg px-6 py-3 rounded-2xl shadow transition cursor-pointer">
+            🔄 Try Again
+          </button>
+
+          <div class="ml-auto flex gap-3">
+            <button id="btn-l2-submit" onclick="submitLevel2Sentence()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-lg transition cursor-pointer">
+              Check Answer ✅
+            </button>
+            <button id="btn-l2-next" onclick="nextLevel2Sentence()" class="hidden bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-lg transition cursor-pointer">
+              Next Sentence ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FINAL PAGE: SUMMARY 🏆
+         ====================================================================== -->
+    <section id="page-summary" class="hidden">
+      <div class="bg-white/95 backdrop-blur rounded-3xl p-8 sm:p-12 shadow-2xl border border-white text-center max-w-2xl mx-auto">
+        <div class="text-6xl sm:text-7xl mb-4 animate-bounce">🏆</div>
+        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wider mb-2">
+          SEKPS P.6 English Dictation 3 · Completed!
+        </span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+          Fantastic Job! 🎉
+        </h2>
+        <p id="summary-subtitle" class="text-slate-600 text-base sm:text-lg mb-6">
+          You completed the challenge!
+        </p>
+
+        <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-300 rounded-3xl p-6 mb-8 shadow-inner">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-amber-700 mb-1">Final Score</div>
+          <div id="final-score-value" class="font-display text-5xl sm:text-6xl font-black text-amber-500">
+            0
+          </div>
+          <div id="final-stats-text" class="text-sm font-semibold text-slate-600 mt-2"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="restartGame()" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 active:scale-95 text-white font-display text-xl font-bold px-9 py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>🔄</span>
+            <span>Restart</span>
+          </button>
+          <button onclick="goToLevelSelect()" class="w-full sm:w-auto bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-display text-lg font-bold px-7 py-4 rounded-2xl transition cursor-pointer">
+            Try Another Level 🎮
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. PASSAGE DATA & COMPREHENSIVE CONTEXTUAL DICTIONARY
+       ========================================================================== */
+    const PARAGRAPH_1 = "Many people enjoy going on holiday, but tourism can actually have a negative impact on the environment. Building huge resorts results in habitat destruction. Cruise ships, planes and cars contribute to pollution.";
+    const PARAGRAPH_2 = "Gary organises eco-tours so that people can explore places of natural beauty. They learn how to protect the plants and animals.";
+
+    const PASSAGE_SENTENCES = [
+      "Many people enjoy going on holiday, but tourism can actually have a negative impact on the environment.",
+      "Building huge resorts results in habitat destruction.",
+      "Cruise ships, planes and cars contribute to pollution.",
+      "Gary organises eco-tours so that people can explore places of natural beauty.",
+      "They learn how to protect the plants and animals."
+    ];
+
+    // Contextual Dictionary covering every word in the passage
+    const DICTIONARY = {
+      "many": { pos: "Determiner / Adjective", en: "A large number of people or things.", zh: "許多的" },
+      "people": { pos: "Noun (plural)", en: "Human beings in general.", zh: "人們" },
+      "enjoy": { pos: "Verb", en: "To take delight or pleasure in doing something.", zh: "享受；喜愛" },
+      "going": { pos: "Verb (gerund)", en: "Travelling or moving to a place.", zh: "去；前往" },
+      "on": { pos: "Preposition", en: "Used to show a state or activity (e.g. going on holiday).", zh: "在……（狀態/活動中）" },
+      "holiday": { pos: "Noun", en: "A period of time spent travelling or resting away from home.", zh: "假期；度假" },
+      "but": { pos: "Conjunction", en: "Used to introduce a contrasting idea.", zh: "但是；然而" },
+      "tourism": { pos: "Noun", en: "The business of providing services for people travelling for pleasure.", zh: "旅遊業；觀光業" },
+      "can": { pos: "Modal Verb", en: "To be able to; showing possibility.", zh: "能夠；可能" },
+      "actually": { pos: "Adverb", en: "In fact or really; used to emphasize the truth.", zh: "實際上；事實上" },
+      "have": { pos: "Verb", en: "To experience or cause a particular effect.", zh: "有；產生" },
+      "a": { pos: "Determiner (Article)", en: "One single thing or example.", zh: "一個" },
+      "negative": { pos: "Adjective", en: "Harmful, bad, or unwanted.", zh: "負面的；有害的" },
+      "impact": { pos: "Noun", en: "A strong effect or influence on something.", zh: "影響；衝擊" },
+      "the": { pos: "Determiner (Article)", en: "Used before a specific noun already known.", zh: "這；那（定冠詞）" },
+      "environment": { pos: "Noun", en: "The natural world of land, sea, air, plants, and animals.", zh: "環境；自然界" },
+      "building": { pos: "Verb (gerund)", en: "Constructing something by putting materials together.", zh: "建造；興建" },
+      "huge": { pos: "Adjective", en: "Extremely large in size or amount.", zh: "巨大的；龐大的" },
+      "resorts": { pos: "Noun (plural)", en: "Places where many people go for holidays and relaxation.", zh: "度假勝地；度假村" },
+      "results": { pos: "Verb", en: "Causes something to happen (used with 'in': results in).", zh: "導致；造成" },
+      "in": { pos: "Preposition", en: "Used with 'results' to show the outcome.", zh: "在……裡面；導致" },
+      "habitat": { pos: "Noun", en: "The natural home or environment where an animal or plant lives.", zh: "棲息地；自然環境" },
+      "destruction": { pos: "Noun", en: "The act of damaging something so badly that it no longer exists.", zh: "破壞；毀滅" },
+      "cruise": { pos: "Noun (attributive)", en: "A large ship journey taken for pleasure (cruise ships).", zh: "遊輪（航行）" },
+      "ships": { pos: "Noun (plural)", en: "Large boats that carry people or goods across the sea.", zh: "船隻；輪船" },
+      "planes": { pos: "Noun (plural)", en: "Aircraft with wings and engines that fly in the sky.", zh: "飛機" },
+      "and": { pos: "Conjunction", en: "Used to connect words or ideas together.", zh: "和；與" },
+      "cars": { pos: "Noun (plural)", en: "Road vehicles with four wheels powered by an engine.", zh: "汽車" },
+      "contribute": { pos: "Verb", en: "To help cause or add to something (often negative or positive).", zh: "造成；促成；貢獻" },
+      "to": { pos: "Preposition", en: "Indicating direction, result, or infinitive verb.", zh: "向；導致；去" },
+      "pollution": { pos: "Noun", en: "Harmful or poisonous substances introduced into the air, water, or land.", zh: "污染" },
+      "gary": { pos: "Proper Noun", en: "A person's name.", zh: "加里（人名）" },
+      "organises": { pos: "Verb", en: "Plans and arranges an activity or event carefully.", zh: "組織；籌辦" },
+      "eco-tours": { pos: "Noun (plural)", en: "Guided tours to natural areas that protect the environment.", zh: "生態旅遊" },
+      "so": { pos: "Conjunction", en: "Used with 'that' to explain the purpose of an action.", zh: "以便；所以" },
+      "that": { pos: "Conjunction", en: "Used after 'so' to show purpose or result.", zh: "為了；以便" },
+      "explore": { pos: "Verb", en: "To travel around an area to learn about it and discover new things.", zh: "探索；考察" },
+      "places": { pos: "Noun (plural)", en: "Particular areas, locations, or spots.", zh: "地方；地點" },
+      "of": { pos: "Preposition", en: "Belonging to or connected with.", zh: "……的" },
+      "natural": { pos: "Adjective", en: "Existing in nature and not made by humans.", zh: "自然的；天然的" },
+      "beauty": { pos: "Noun", en: "Qualities that give pleasure to the eyes and mind.", zh: "美麗；美景" },
+      "they": { pos: "Pronoun", en: "Refers to the people who join the eco-tours.", zh: "他們" },
+      "learn": { pos: "Verb", en: "To gain knowledge or a new skill through study or experience.", zh: "學習" },
+      "how": { pos: "Adverb", en: "In what way or by what method.", zh: "如何；怎樣" },
+      "protect": { pos: "Verb", en: "To keep someone or something safe from harm or damage.", zh: "保護；守護" },
+      "plants": { pos: "Noun (plural)", en: "Living things such as trees, flowers, and grass.", zh: "植物" },
+      "animals": { pos: "Noun (plural)", en: "Living creatures such as birds, mammals, and insects.", zh: "動物" }
+    };
+
+    // Level 1: 10 Target Vocabulary Words + Misspelled Distractors for Balloon Popping
+    const LEVEL1_WORDS = [
+      {
+        word: "holiday",
+        pos: "Noun",
+        en: "A period of time spent travelling or resting away from home.",
+        zh: "假期；度假",
+        decoys: ["holliday", "holidy", "haliday", "holidai"]
+      },
+      {
+        word: "tourism",
+        pos: "Noun",
+        en: "The business of providing services for people travelling for pleasure.",
+        zh: "旅遊業；觀光業",
+        decoys: ["tourisim", "torism", "tourisum", "tuorism"]
+      },
+      {
+        word: "negative",
+        pos: "Adjective",
+        en: "Harmful, bad, or unwanted.",
+        zh: "負面的；有害的",
+        decoys: ["negetive", "negitive", "negativ", "nagative"]
+      },
+      {
+        word: "impact",
+        pos: "Noun",
+        en: "A strong effect or influence on something.",
+        zh: "影響；衝擊",
+        decoys: ["inpact", "impakt", "empact", "impect"]
+      },
+      {
+        word: "environment",
+        pos: "Noun",
+        en: "The natural world of land, sea, air, plants, and animals.",
+        zh: "環境；自然界",
+        decoys: ["enviroment", "enviornment", "environmant", "enveronment"]
+      },
+      {
+        word: "habitat",
+        pos: "Noun",
+        en: "The natural home or environment where an animal or plant lives.",
+        zh: "棲息地；自然環境",
+        decoys: ["habbitat", "habitet", "habatat", "habbitet"]
+      },
+      {
+        word: "destruction",
+        pos: "Noun",
+        en: "The act of damaging something so badly that it no longer exists.",
+        zh: "破壞；毀滅",
+        decoys: ["distruction", "destrucion", "destraction", "desstruction"]
+      },
+      {
+        word: "pollution",
+        pos: "Noun",
+        en: "Harmful or poisonous substances introduced into the air, water, or land.",
+        zh: "污染",
+        decoys: ["poluttion", "polution", "pollusion", "polluton"]
+      },
+      {
+        word: "explore",
+        pos: "Verb",
+        en: "To travel around an area to learn about it and discover new things.",
+        zh: "探索；考察",
+        decoys: ["exploar", "exsplore", "explor", "ixplore"]
+      },
+      {
+        word: "protect",
+        pos: "Verb",
+        en: "To keep someone or something safe from harm or damage.",
+        zh: "保護；守護",
+        decoys: ["protact", "protec", "prottect", "pratect"]
+      }
+    ];
+
+    /* ==========================================================================
+       2. GLOBAL GAME STATE & SOUND EFFECTS (Web Audio API)
+       ========================================================================== */
+    const state = {
+      score: 0,
+      speechRate: 1.0,
+      currentDictWord: "holiday",
+      passageWordElements: [],
+      karaokeTimer: null,
+      isPaused: false,
+
+      // Level 1 State
+      l1Index: 0,
+      l1LetterPos: 0,
+      l1Lives: 6,
+      l1SolvedCount: 0,
+      l1Locked: false,
+      balloonTimerId: null,
+      balloonSpawnId: null,
+      balloonSecondsLeft: 12,
+
+      // Level 2 State
+      l2Index: 0,
+      l2Submitted: false,
+      l2Tokens: []
+    };
+
+    let audioCtx = null;
+    function playSound(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.setValueAtTime(145, now + 0.1);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'pop') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.11);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else if (type === 'fanfare') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.18, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.35);
+          });
+        }
+      } catch (e) {
+        // Ignore audio context errors on restricted browsers
+      }
+    }
+
+    function addScore(points) {
+      state.score += points;
+      const el = document.getElementById('global-score');
+      el.textContent = state.score;
+      el.classList.add('scale-125', 'text-emerald-600');
+      setTimeout(() => el.classList.remove('scale-125', 'text-emerald-600'), 250);
+    }
+
+    /* ==========================================================================
+       3. TEXT-TO-SPEECH (TTS) ENGINE WITH KARAOKE HIGHLIGHTING
+       ========================================================================== */
+    function getPreferredEnglishVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return null;
+      return (
+        voices.find(v => v.lang.includes('en-GB') && v.name.includes('Google')) ||
+        voices.find(v => v.lang.includes('en-US') && v.name.includes('Google')) ||
+        voices.find(v => v.lang.startsWith('en-')) ||
+        voices[0]
+      );
+    }
+
+    function speakText(text, rate = state.speechRate, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      clearInterval(state.karaokeTimer);
+
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = getPreferredEnglishVoice();
+      if (voice) utter.voice = voice;
+      utter.lang = 'en-GB';
+      utter.rate = rate;
+      utter.pitch = 1.02;
+
+      if (onEndCallback) {
+        utter.onend = onEndCallback;
+      }
+      window.speechSynthesis.speak(utter);
+      return utter;
+    }
+
+    function buildInteractivePassage() {
+      state.passageWordElements = [];
+      const p1El = document.getElementById('passage-p1');
+      const p2El = document.getElementById('passage-p2');
+      p1El.innerHTML = '';
+      p2El.innerHTML = '';
+
+      let charOffset = 0;
+
+      function renderParagraph(text, container) {
+        const tokens = text.split(/(\s+)/);
+        tokens.forEach(token => {
+          if (/^\s+$/.test(token)) {
+            container.appendChild(document.createTextNode(token));
+            charOffset += token.length;
+            return;
+          }
+          const span = document.createElement('span');
+          span.className = 'passage-word';
+          span.textContent = token;
+          span.dataset.start = charOffset;
+          span.dataset.end = charOffset + token.length;
+
+          const cleanKey = token.replace(/^[^a-zA-Z-]+|[^a-zA-Z-]+$/g, '').toLowerCase();
+          span.onclick = () => handlePassageWordClick(token, cleanKey, span);
+
+          container.appendChild(span);
+          state.passageWordElements.push(span);
+          charOffset += token.length;
+        });
+      }
+
+      renderParagraph(PARAGRAPH_1, p1El);
+      charOffset += 1; // space between paragraphs
+      renderParagraph(PARAGRAPH_2, p2El);
+    }
+
+    function clearKaraokeHighlights() {
+      state.passageWordElements.forEach(el => el.classList.remove('karaoke-active'));
+    }
+
+    function playFullPassage() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      clearInterval(state.karaokeTimer);
+      clearKaraokeHighlights();
+      state.isPaused = false;
+
+      const fullText = `${PARAGRAPH_1} ${PARAGRAPH_2}`;
+      const utter = new SpeechSynthesisUtterance(fullText);
+      const voice = getPreferredEnglishVoice();
+      if (voice) utter.voice = voice;
+      utter.lang = 'en-GB';
+      utter.rate = state.speechRate;
+
+      const badge = document.getElementById('audio-status-badge');
+      badge.textContent = `🔊 Playing (${state.speechRate}x)...`;
+
+      let boundaryTriggered = false;
+
+      // Primary real-time word-by-word karaoke sync via onboundary
+      utter.onboundary = (event) => {
+        if (event.name === 'word') {
+          boundaryTriggered = true;
+          clearInterval(state.karaokeTimer);
+          const idx = event.charIndex;
+          clearKaraokeHighlights();
+          const match = state.passageWordElements.find(el => {
+            const s = Number(el.dataset.start);
+            const e = Number(el.dataset.end);
+            return idx >= s - 1 && idx <= e;
+          });
+          if (match) match.classList.add('karaoke-active');
+        }
+      };
+
+      // Smooth fallback timer in case browser doesn't fire onboundary events
+      let fallbackWordIdx = 0;
+      const msPerWord = (60000 / (145 * state.speechRate));
+      state.karaokeTimer = setInterval(() => {
+        if (boundaryTriggered || state.isPaused) return;
+        clearKaraokeHighlights();
+        if (fallbackWordIdx < state.passageWordElements.length) {
+          state.passageWordElements[fallbackWordIdx].classList.add('karaoke-active');
+          fallbackWordIdx++;
+        } else {
+          clearInterval(state.karaokeTimer);
+        }
+      }, msPerWord);
+
+      utter.onend = () => {
+        clearInterval(state.karaokeTimer);
+        clearKaraokeHighlights();
+        state.isPaused = false;
+        badge.textContent = '✅ Finished listening!';
+      };
+
+      utter.onerror = () => {
+        clearInterval(state.karaokeTimer);
+        badge.textContent = '👆 Tap Play to listen';
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function pausePassage() {
+      if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        window.speechSynthesis.pause();
+        state.isPaused = true;
+        document.getElementById('audio-status-badge').textContent = '⏸️ Paused';
+      }
+    }
+
+    function resumePassage() {
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        state.isPaused = false;
+        document.getElementById('audio-status-badge').textContent = `🔊 Playing (${state.speechRate}x)...`;
+      } else if (!window.speechSynthesis.speaking) {
+        playFullPassage();
+      }
+    }
+
+    function replayFullPassage() {
+      playFullPassage();
+    }
+
+    function setSpeechSpeed(rate) {
+      state.speechRate = rate;
+      const btn08 = document.getElementById('speed-08');
+      const btn10 = document.getElementById('speed-10');
+      if (rate === 0.8) {
+        btn08.className = 'px-3 py-1.5 rounded-xl text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow';
+        btn10.className = 'px-3 py-1.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-white';
+      } else {
+        btn10.className = 'px-3 py-1.5 rounded-xl text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow';
+        btn08.className = 'px-3 py-1.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-white';
+      }
+      if (window.speechSynthesis.speaking) {
+        playFullPassage();
+      }
+    }
+
+    function handlePassageWordClick(rawToken, cleanKey, spanEl) {
+      clearInterval(state.karaokeTimer);
+      clearKaraokeHighlights();
+      document.querySelectorAll('.selected-dict-word').forEach(el => el.classList.remove('selected-dict-word'));
+      spanEl.classList.add('selected-dict-word');
+
+      const spokenWord = rawToken.replace(/^[^a-zA-Z-]+|[^a-zA-Z-]+$/g, '');
+      state.currentDictWord = spokenWord;
+      speakText(spokenWord, state.speechRate);
+
+      const entry = DICTIONARY[cleanKey] || {
+        pos: "Word",
+        en: `Vocabulary word from the passage: "${spokenWord}".`,
+        zh: "課文生字"
+      };
+
+      document.getElementById('dict-word').textContent = spokenWord;
+      document.getElementById('dict-pos').textContent = entry.pos;
+      document.getElementById('dict-en').innerHTML = `<strong class="text-slate-900">English Definition:</strong> ${entry.en}`;
+      document.getElementById('dict-zh').innerHTML = `<strong class="text-slate-900">繁體中文解釋：</strong> ${entry.zh}`;
+    }
+
+    function speakCurrentDictWord() {
+      speakText(state.currentDictWord, state.speechRate);
+    }
+
+    /* ==========================================================================
+       4. NAVIGATION & PAGE ROUTING
+       ========================================================================== */
+    function showPage(pageId) {
+      window.speechSynthesis.cancel();
+      clearInterval(state.karaokeTimer);
+      stopBalloonTimers();
+
+      ['page-intro', 'page-levels', 'page-level1', 'page-level2', 'page-summary'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(pageId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToLevelSelect() {
+      showPage('page-levels');
+    }
+
+    function restartGame() {
+      state.score = 0;
+      document.getElementById('global-score').textContent = '0';
+      showPage('page-intro');
+      setTimeout(() => playFullPassage(), 250);
+    }
+
+    /* ==========================================================================
+       5. LEVEL 1: VOCABULARY HANGMAN (ORDER-ENFORCED SEQUENTIAL TYPING)
+       ========================================================================== */
+    function buildAlphabetKeyboard() {
+      const kb = document.getElementById('l1-keyboard');
+      kb.innerHTML = '';
+      // Strictly ascending A-Z order
+      for (let code = 65; code <= 90; code++) {
+        const letter = String.fromCharCode(code);
+        const btn = document.createElement('button');
+        btn.id = `key-btn-${letter}`;
+        btn.textContent = letter;
+        btn.className = 'bg-slate-100 hover:bg-indigo-100 active:scale-95 text-slate-800 font-display font-bold text-lg py-2.5 rounded-xl border-2 border-slate-200 shadow-sm transition cursor-pointer';
+        btn.onclick = () => handleLevel1LetterInput(letter.toLowerCase());
+        kb.appendChild(btn);
+      }
+    }
+
+    function startLevel1() {
+      state.l1Index = 0;
+      state.l1SolvedCount = 0;
+      showPage('page-level1');
+      loadLevel1Question();
+    }
+
+    function loadLevel1Question() {
+      stopBalloonTimers();
+      document.getElementById('l1-hangman-stage').classList.remove('hidden');
+      document.getElementById('l1-balloon-stage').classList.add('hidden');
+      document.getElementById('l1-failed-actions').classList.add('hidden');
+
+      const banner = document.getElementById('l1-feedback-banner');
+      banner.classList.add('hidden');
+
+      const item = LEVEL1_WORDS[state.l1Index];
+      state.l1LetterPos = 0;
+      state.l1Lives = 6;
+      state.l1Locked = false;
+
+      document.getElementById('l1-q-num').textContent = state.l1Index + 1;
+      document.getElementById('l1-pos-badge').textContent = item.pos;
+      document.getElementById('l1-clue-en').textContent = item.en;
+      document.getElementById('l1-clue-zh').textContent = item.zh;
+      document.getElementById('l1-letter-count').textContent = `${item.word.length} letters`;
+
+      updateHangmanVisuals();
+      renderLevel1Blanks();
+
+      // Speak the target word automatically
+      setTimeout(() => speakText(item.word, 0.9), 200);
+    }
+
+    function speakTargetWord() {
+      const item = LEVEL1_WORDS[state.l1Index];
+      if (item) speakText(item.word, 0.9);
+    }
+
+    function updateHangmanVisuals() {
+      const strikes = 6 - state.l1Lives;
+      document.getElementById('l1-lives-display').textContent = '❤️'.repeat(state.l1Lives) + '🤍'.repeat(strikes);
+      document.getElementById('l1-strike-text').textContent = `${state.l1Lives} ${state.l1Lives === 1 ? 'chance' : 'chances'} remaining`;
+
+      for (let i = 1; i <= 6; i++) {
+        const part = document.getElementById(`hm-part-${i}`);
+        if (i <= strikes) {
+          part.classList.remove('hidden');
+        } else {
+          part.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderLevel1Blanks(revealAll = false) {
+      const container = document.getElementById('l1-blanks-container');
+      container.innerHTML = '';
+      const word = LEVEL1_WORDS[state.l1Index].word;
+
+      for (let i = 0; i < word.length; i++) {
+        const slot = document.createElement('div');
+        slot.id = `l1-slot-${i}`;
+        slot.className = 'letter-slot';
+
+        if (i < state.l1LetterPos) {
+          slot.classList.add('filled-slot');
+          slot.textContent = word[i];
+        } else if (revealAll) {
+          slot.classList.add('revealed-slot');
+          slot.textContent = word[i];
+        } else if (i === state.l1LetterPos) {
+          slot.classList.add('active-slot');
+          slot.textContent = '_';
+        } else {
+          slot.textContent = '';
+        }
+        container.appendChild(slot);
+      }
+    }
+
+    function handleLevel1LetterInput(char) {
+      if (document.getElementById('page-level1').classList.contains('hidden')) return;
+      if (!document.getElementById('l1-balloon-stage').classList.contains('hidden')) return;
+      if (state.l1Locked) return;
+
+      const targetWord = LEVEL1_WORDS[state.l1Index].word.toLowerCase();
+      const expectedChar = targetWord[state.l1LetterPos];
+      const keyBtn = document.getElementById(`key-btn-${char.toUpperCase()}`);
+
+      if (char === expectedChar) {
+        // Correct sequential letter!
+        playSound('correct');
+        addScore(10);
+        state.l1LetterPos++;
+        renderLevel1Blanks();
+
+        if (keyBtn) {
+          keyBtn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+          setTimeout(() => {
+            keyBtn.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-600');
+          }, 260);
+        }
+
+        // Check if entire word is spelled
+        if (state.l1LetterPos >= targetWord.length) {
+          state.l1Locked = true;
+          state.l1SolvedCount++;
+          playSound('fanfare');
+          speakText(targetWord, 0.95);
+
+          const banner = document.getElementById('l1-feedback-banner');
+          banner.className = 'rounded-xl p-3 font-bold text-base bg-emerald-100 text-emerald-800 border border-emerald-300';
+          banner.textContent = `🎉 Awesome! You spelled "${targetWord}"! Get ready for the Balloon Pop Bonus Round!`;
+          banner.classList.remove('hidden');
+
+          setTimeout(() => {
+            startBalloonBonusRound(LEVEL1_WORDS[state.l1Index]);
+          }, 1150);
+        }
+      } else {
+        // Wrong letter for the current active blank -> strike / life loss
+        playSound('wrong');
+        state.l1Lives = Math.max(0, state.l1Lives - 1);
+        updateHangmanVisuals();
+
+        const activeSlot = document.getElementById(`l1-slot-${state.l1LetterPos}`);
+        if (activeSlot) {
+          activeSlot.classList.remove('animate-shake');
+          void activeSlot.offsetWidth;
+          activeSlot.classList.add('animate-shake');
+        }
+
+        if (keyBtn) {
+          keyBtn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+          setTimeout(() => {
+            keyBtn.classList.remove('bg-rose-500', 'text-white', 'border-rose-600');
+          }, 320);
+        }
+
+        if (state.l1Lives === 0) {
+          state.l1Locked = true;
+          renderLevel1Blanks(true);
+          speakText(targetWord, 0.9);
+
+          const banner = document.getElementById('l1-feedback-banner');
+          banner.className = 'rounded-xl p-3 font-bold text-base bg-rose-100 text-rose-800 border border-rose-300';
+          banner.textContent = `💡 Out of chances! The correct spelling is "${targetWord}".`;
+          banner.classList.remove('hidden');
+          document.getElementById('l1-failed-actions').classList.remove('hidden');
+        }
+      }
+    }
+
+    // Physical keyboard support for Level 1 sequential typing
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('page-level1').classList.contains('hidden')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        handleLevel1LetterInput(e.key.toLowerCase());
+      }
+    });
+
+    function advanceLevel1Question() {
+      stopBalloonTimers();
+      if (state.l1Index < LEVEL1_WORDS.length - 1) {
+        state.l1Index++;
+        loadLevel1Question();
+      } else {
+        showSummaryPage('Level 1: Vocabulary Hangman', `You mastered ${state.l1SolvedCount} out of 10 vocabulary words!`);
+      }
+    }
+
+    /* ==========================================================================
+       6. REWARD MECHANIC: BALLOON POPPING BONUS ROUND 🎈
+       ========================================================================== */
+    function stopBalloonTimers() {
+      clearInterval(state.balloonTimerId);
+      clearInterval(state.balloonSpawnId);
+    }
+
+    function startBalloonBonusRound(wordObj) {
+      document.getElementById('l1-hangman-stage').classList.add('hidden');
+      document.getElementById('l1-balloon-stage').classList.remove('hidden');
+      document.getElementById('balloon-target-word').textContent = wordObj.word;
+
+      const arena = document.getElementById('balloon-arena');
+      arena.innerHTML = '';
+
+      state.balloonSecondsLeft = 11;
+      document.getElementById('balloon-timer').textContent = `${state.balloonSecondsLeft}s`;
+
+      // Spawn initial batch immediately
+      spawnBalloon(wordObj, true);
+      spawnBalloon(wordObj, false);
+      spawnBalloon(wordObj, true);
+
+      state.balloonSpawnId = setInterval(() => {
+        const isCorrect = Math.random() < 0.55;
+        spawnBalloon(wordObj, isCorrect);
+      }, 950);
+
+      state.balloonTimerId = setInterval(() => {
+        state.balloonSecondsLeft--;
+        document.getElementById('balloon-timer').textContent = `${state.balloonSecondsLeft}s`;
+        if (state.balloonSecondsLeft <= 0) {
+          finishBalloonRound();
+        }
+      }, 1000);
+    }
+
+    function spawnBalloon(wordObj, isCorrect) {
+      const arena = document.getElementById('balloon-arena');
+      if (!arena) return;
+
+      const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      const label = isCorrect
+        ? wordObj.word
+        : wordObj.decoys[Math.floor(Math.random() * wordObj.decoys.length)];
+
+      const balloon = document.createElement('div');
+      balloon.className = 'balloon-item';
+      const leftPct = 6 + Math.random() * 74;
+      const duration = 4.6 + Math.random() * 2.0;
+
+      balloon.style.left = `${leftPct}%`;
+      balloon.style.animationDuration = `${duration}s`;
+
+      const body = document.createElement('div');
+      body.className = 'balloon-body';
+      body.style.backgroundColor = color;
+      body.style.color = '#ffffff';
+      body.textContent = label;
+
+      const string = document.createElement('div');
+      string.className = 'balloon-string';
+
+      balloon.appendChild(body);
+      balloon.appendChild(string);
+
+      balloon.onpointerdown = (e) => {
+        e.stopPropagation();
+        const rect = arena.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (isCorrect) {
+          playSound('pop');
+          addScore(100);
+          showFloatingText(arena, x, y, '+100 ⭐', 'text-emerald-700');
+          balloon.remove();
+        } else {
+          playSound('wrong');
+          showFloatingText(arena, x, y, 'Oops! ❌', 'text-rose-600');
+          balloon.style.opacity = '0.45';
+          balloon.style.pointerEvents = 'none';
+        }
+      };
+
+      balloon.addEventListener('animationend', () => balloon.remove());
+      arena.appendChild(balloon);
+    }
+
+    function showFloatingText(container, x, y, text, colorClass) {
+      const badge = document.createElement('div');
+      badge.className = `floating-score ${colorClass}`;
+      badge.style.left = `${Math.max(10, x - 35)}px`;
+      badge.style.top = `${Math.max(10, y - 20)}px`;
+      badge.textContent = text;
+      container.appendChild(badge);
+      setTimeout(() => badge.remove(), 900);
+    }
+
+    function finishBalloonRound() {
+      stopBalloonTimers();
+      advanceLevel1Question();
+    }
+
+    /* ==========================================================================
+       7. LEVEL 2: SENTENCES DICTATION (WORD-BY-WORD INTERACTIVE BLANKS)
+       ========================================================================== */
+    function startLevel2() {
+      state.l2Index = 0;
+      showPage('page-level2');
+      loadLevel2Sentence();
+    }
+
+    function tokenizeSentence(sentence) {
+      // Splits into word tokens (keeping hyphenated words like eco-tours together) and trailing punctuation
+      const rawParts = sentence.split(/\s+/);
+      return rawParts.map(part => {
+        const match = part.match(/^([a-zA-Z-]+)([.,!?]*)$/);
+        if (match) {
+          return { word: match[1], punct: match[2] };
+        }
+        return { word: part, punct: '' };
+      });
+    }
+
+    function loadLevel2Sentence() {
+      state.l2Submitted = false;
+      const sentence = PASSAGE_SENTENCES[state.l2Index];
+      state.l2Tokens = tokenizeSentence(sentence);
+
+      document.getElementById('l2-s-num').textContent = state.l2Index + 1;
+      document.getElementById('l2-feedback-box').classList.add('hidden');
+      document.getElementById('btn-l2-try-again').classList.add('hidden');
+      document.getElementById('btn-l2-next').classList.add('hidden');
+      document.getElementById('btn-l2-submit').classList.remove('hidden');
+
+      const wrapper = document.getElementById('l2-blanks-wrapper');
+      wrapper.innerHTML = '';
+
+      state.l2Tokens.forEach((tok, idx) => {
+        const group = document.createElement('div');
+        group.className = 'inline-flex flex-col items-center';
+
+        const row = document.createElement('div');
+        row.className = 'inline-flex items-baseline gap-1';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = `l2-input-${idx}`;
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.className = 'sentence-word-input';
+        input.style.width = `${Math.max(54, tok.word.length * 14 + 22)}px`;
+        input.placeholder = '•'.repeat(tok.word.length);
+
+        // Click or focus any blank to hear that specific word again
+        input.addEventListener('click', () => speakText(tok.word, 0.9));
+        input.addEventListener('focus', () => speakText(tok.word, 0.9));
+
+        row.appendChild(input);
+
+        if (tok.punct) {
+          const punctSpan = document.createElement('span');
+          punctSpan.className = 'text-2xl font-black text-slate-700';
+          punctSpan.textContent = tok.punct;
+          row.appendChild(punctSpan);
+        }
+
+        const hintLabel = document.createElement('span');
+        hintLabel.className = 'text-[11px] font-bold text-slate-400 mt-1 cursor-pointer hover:text-indigo-600';
+        hintLabel.textContent = `🔊 ${tok.word.length} letters`;
+        hintLabel.onclick = () => {
+          input.focus();
+          speakText(tok.word, 0.9);
+        };
+
+        group.appendChild(row);
+        group.appendChild(hintLabel);
+        wrapper.appendChild(group);
+      });
+
+      // Automatically read the sentence aloud when loaded
+      setTimeout(() => speakLevel2Sentence(1.0), 250);
+    }
+
+    function speakLevel2Sentence(rate = 1.0) {
+      speakText(PASSAGE_SENTENCES[state.l2Index], rate);
+    }
+
+    function buildCharacterDiffHtml(typed, target) {
+      if (!typed) {
+        return `<span class="bg-rose-100 text-rose-700 font-extrabold px-1.5 py-0.5 rounded border border-rose-300">[missing: ${target}]</span>`;
+      }
+      if (typed === target) {
+        return `<span class="text-emerald-700 font-bold">${typed}</span>`;
+      }
+      // Highlight exact incorrect characters or capitalization mismatches in red
+      const maxLen = Math.max(typed.length, target.length);
+      let html = '';
+      for (let i = 0; i < maxLen; i++) {
+        const cTyped = typed[i];
+        const cTarget = target[i];
+        if (cTyped === undefined) {
+          html += `<span class="bg-rose-200 text-rose-800 font-black px-0.5 rounded">_</span>`;
+        } else if (cTyped === cTarget) {
+          html += `<span class="text-slate-700">${cTyped}</span>`;
+        } else {
+          html += `<span class="bg-rose-200 text-rose-700 font-black underline decoration-rose-600 px-0.5 rounded">${cTyped}</span>`;
+        }
+      }
+      return html;
+    }
+
+    function submitLevel2Sentence() {
+      let correctWordsCount = 0;
+      const diffParts = [];
+
+      state.l2Tokens.forEach((tok, idx) => {
+        const input = document.getElementById(`l2-input-${idx}`);
+        const userVal = input.value.trim();
+
+        input.classList.remove('word-correct', 'word-wrong');
+        if (userVal === tok.word) {
+          correctWordsCount++;
+          input.classList.add('word-correct');
+        } else {
+          input.classList.add('word-wrong');
+        }
+
+        diffParts.push(buildCharacterDiffHtml(userVal, tok.word) + tok.punct);
+      });
+
+      // Award points only once per sentence attempt
+      if (!state.l2Submitted) {
+        addScore(correctWordsCount * 15);
+        state.l2Submitted = true;
+      }
+
+      const totalWords = state.l2Tokens.length;
+      const allCorrect = correctWordsCount === totalWords;
+
+      if (allCorrect) {
+        playSound('fanfare');
+      } else {
+        playSound('wrong');
+      }
+
+      const summaryEl = document.getElementById('l2-score-summary');
+      if (allCorrect) {
+        summaryEl.className = 'p-4 rounded-2xl font-bold text-base bg-emerald-100 text-emerald-800 border border-emerald-300';
+        summaryEl.textContent = `🌟 Perfect! All ${totalWords}/${totalWords} words and capital letters are 100% correct!`;
+      } else {
+        summaryEl.className = 'p-4 rounded-2xl font-bold text-base bg-amber-100 text-amber-900 border border-amber-300';
+        summaryEl.textContent = `📝 You got ${correctWordsCount} out of ${totalWords} words completely right. Check the red highlights below or click "Try Again"!`;
+      }
+
+      document.getElementById('l2-user-diff').innerHTML = diffParts.join(' ');
+      document.getElementById('l2-correct-sentence').textContent = PASSAGE_SENTENCES[state.l2Index];
+      document.getElementById('l2-feedback-box').classList.remove('hidden');
+
+      document.getElementById('btn-l2-try-again').classList.remove('hidden');
+      const nextBtn = document.getElementById('btn-l2-next');
+      nextBtn.textContent = state.l2Index < PASSAGE_SENTENCES.length - 1 ? 'Next Sentence ➡️' : 'Finish Game 🏆';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function retryLevel2Sentence() {
+      document.getElementById('l2-feedback-box').classList.add('hidden');
+      document.getElementById('btn-l2-try-again').classList.add('hidden');
+      document.getElementById('btn-l2-next').classList.add('hidden');
+
+      state.l2Tokens.forEach((tok, idx) => {
+        const input = document.getElementById(`l2-input-${idx}`);
+        if (input.value.trim() !== tok.word) {
+          input.value = '';
+          input.classList.remove('word-wrong');
+        }
+      });
+      speakLevel2Sentence(0.9);
+    }
+
+    function nextLevel2Sentence() {
+      if (state.l2Index < PASSAGE_SENTENCES.length - 1) {
+        state.l2Index++;
+        loadLevel2Sentence();
+      } else {
+        showSummaryPage('Level 2: Sentence Dictation', 'You completed all 5 dictation sentences!');
+      }
+    }
+
+    /* ==========================================================================
+       8. FINAL SUMMARY PAGE & CONFETTI CELEBRATION
+       ========================================================================== */
+    function showSummaryPage(levelTitle, statsMessage) {
+      showPage('page-summary');
+      playSound('fanfare');
+      document.getElementById('summary-subtitle').textContent = `You completed ${levelTitle}!`;
+      document.getElementById('final-score-value').textContent = state.score;
+      document.getElementById('final-stats-text').textContent = statsMessage;
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    /* ==========================================================================
+       9. INITIALIZATION ON WINDOW LOAD
+       ========================================================================== */
+    window.addEventListener('load', () => {
+      buildInteractivePassage();
+      buildAlphabetKeyboard();
+
+      // Preload voices and auto-play passage on initial load
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+      setTimeout(() => {
+        playFullPassage();
+      }, 350);
+    });
+  </script>
+</body>
+</html>
